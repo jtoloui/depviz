@@ -101,7 +101,9 @@ var serveCmd = &cobra.Command{
 			slog.Info("shutting down server")
 			shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
-			_ = srv.Shutdown(shutdownCtx)
+			if err := srv.Shutdown(shutdownCtx); err != nil {
+				slog.Warn("graceful shutdown failed", "error", err)
+			}
 		}()
 
 		actualPort := ln.Addr().(*net.TCPAddr).Port
